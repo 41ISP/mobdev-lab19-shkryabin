@@ -1,0 +1,85 @@
+import { useState } from "react"
+import HabitCard from "../../components/HabitCard"
+import "./Main.css"
+import Stats from "../../components/Stats"
+import HabitForm from "../../components/HabitForm"
+import {nanoid} from "nanoid"
+const initialHabits = [
+    {
+        id: nanoid(),
+        name: "Изучить React",
+        notificationTime:"7:00PM",
+        frequency: "daily",
+        streak: 9,
+        isToday: false,
+        color: "green"
+    },
+    {
+        id: nanoid(),
+        name: "Почитать книгу",
+        notificationTime:"9:00PM",
+        frequency: "weekly",
+        streak: 11,
+        isToday: false,
+        color: "red"
+    }
+]
+
+const Main = () => {
+    const [habits, setHabits] = useState(initialHabits)
+    const [form, setForm] = useState({
+        habitName: "",
+        frequency: "daily",
+        notificationTime:"07:00",
+     })
+     const handleFormChange = (e) => {
+        const {name, value} = e.target
+        setForm((prev) => ({...prev, [name]: value}))
+     }
+     const handleFormSubmit = () => {
+        const newHabit = {
+
+        id: nanoid(),
+        name: form.habitName,
+        notificationTime:form.notificationTime,
+        frequency: form.frequency,
+        streak: 0,
+        isToday: false,
+        color: "red"
+
+    }
+
+        setHabits((val) => [...val, newHabit])
+
+     }
+
+     const toggleToday = (id) => {
+        const oldHabit = habits.find((el) => el.id === id)
+        const newHabit = {...oldHabit, isToday: !oldHabit.isToday, streak: oldHabit.isToday ? oldHabit.streak - 1 : oldHabit.streak + 1}
+        setHabits((state) => state.map ((el) => el.id === id ? newHabit : el))
+     }
+
+    return (
+    <div className="container">
+            <header>
+                <h1>🎯 Smart Habit Tracker</h1>
+                <p className="subtitle">Build better habits, one day at a time</p>
+            </header>
+
+            <Stats habits={habits}/>        
+
+            <HabitForm form={form}
+             handleFormChange={handleFormChange}
+             handleFormSubmit={handleFormSubmit}/>
+
+            <div className="habits-section">
+                <h2>📋 Today's Habits</h2>
+
+                {habits.sort((a,b)=> b.streak - a.streak).map((el) => <HabitCard toggleToday={() => toggleToday(el.id)} {...el}/>)}
+
+            </div>
+        </div>
+)}
+
+
+export default Main
